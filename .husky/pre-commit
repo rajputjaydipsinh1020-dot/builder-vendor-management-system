@@ -1,0 +1,7 @@
+if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+  echo "❌ .env file staged. Remove it: git restore --staged <file>"
+  exit 1
+fi
+node .claude/scripts/check-git-names.mjs branch
+node .claude/scripts/check-core-skills-lock.mjs
+npx lint-staged

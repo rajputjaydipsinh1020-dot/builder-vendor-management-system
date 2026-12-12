@@ -1,0 +1,26 @@
+// POST /api/admin/modules : the super admin adds a module. RLS lets only an admin write this table.
+import { revalidatePath } from "next/cache";
+import { validateModule } from "@/lib/admin-validation";
+import { ApiError, authorize, dbError, readBody, route, text } from "@/lib/api-server";
+import { createClient } from "@/lib/supabase/server";
+
+/**
+ * @author rajputjaydipsinh1020-dot
+ * @maintainer rajputjaydipsinh1020-dot
+ * @since 2026-12-12
+ * @updated 2026-12-12
+ * @description Adds a module after validating it; duplicates are refused by the database.
+ */
+export const POST = route(async (request) => {
+  await authorize("admin", { module: "Modules", right: "create" });
+  const body = await readBody(request);
+  const input = { name: text(body.name), status: text(body.status) };
+  const invalid = validateModule(input);
+  if (invalid) throw new ApiError(400, invalid);
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("modules").insert({ name: input.name, status: input.status });
+  if (error) throw dbError(error);
+  revalidatePath("/admin", "layout");
+  return { success: "Module added." };
+});

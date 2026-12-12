@@ -1,0 +1,15 @@
+# Dependencies + build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+package-lock.json
+*.min.*
+# Secrets (keep the example readable)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+!.env.example
