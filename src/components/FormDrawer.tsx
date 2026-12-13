@@ -45,9 +45,10 @@ type FormDrawerProps = {
  * @author rajputjaydipsinh1020-dot
  * @maintainer rajputjaydipsinh1020-dot
  * @since 2026-12-12
- * @updated 2026-12-12
- * @description shadcn Drawer that holds every form after login (house, invoice, payment, review):
- * header with title and close button, scrolling body, opened by a trigger, a URL flag or the parent.
+ * @updated 2026-12-13
+ * @description shadcn Drawer that holds every form after login (house, invoice, payment, review), laid out
+ * like the SEPL sheets: fixed header (title, description, close), scrolling fields, and a fixed footer
+ * (DrawerActions: Cancel + the form's buttons). Opened by a trigger, a URL flag or the parent.
  */
 export function FormDrawer({ title, description, icon, trigger, openParam, open, onOpenChange, children }: FormDrawerProps) {
   const wide = useWideScreen();
@@ -86,8 +87,28 @@ export function FormDrawer({ title, description, icon, trigger, openParam, open,
             </Button>
           </DrawerClose>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-5">{children}</div>
       </DrawerContent>
     </Drawer>
+  );
+}
+
+/**
+ * @author rajputjaydipsinh1020-dot
+ * @maintainer rajputjaydipsinh1020-dot
+ * @since 2026-12-13
+ * @updated 2026-12-13
+ * @description Last element of a drawer form: footer fixed to the bottom of the drawer with Cancel and the
+ * form's own buttons on the right (full width on phones). The form needs "flex flex-1 flex-col gap-5" so a
+ * short form still puts the footer at the bottom.
+ */
+export function DrawerActions({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sticky -bottom-5 z-10 -mx-5 mt-auto -mb-5 flex flex-col-reverse gap-2 border-t bg-card px-5 py-3 sm:flex-row sm:justify-end">
+      <DrawerClose asChild>
+        <Button type="button" variant="outline">Cancel</Button>
+      </DrawerClose>
+      {children}
+    </div>
   );
 }

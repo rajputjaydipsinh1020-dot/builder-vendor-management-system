@@ -5,10 +5,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { saveRole } from "@/lib/admin-client";
 import type { ModuleRow, RightRow, RoleRow } from "@/lib/types";
-import { FormDrawer } from "../FormDrawer";
+import { DrawerActions, FormDrawer } from "../FormDrawer";
 import { FormMessage } from "../FormMessage";
 import { SubmitButton } from "../SubmitButton";
-import { useDrawerForm } from "../use-drawer-form";
+import { useDrawerForm, type DrawerControl } from "../use-drawer-form";
 import { PermissionMatrix } from "./PermissionMatrix";
 import { StatusRadio } from "./StatusRadio";
 import { TriggerButton } from "./TriggerButton";
@@ -63,8 +63,8 @@ function RoleFields({ role, modules, rights, granted, fixed, value }: FieldsProp
  * @description "Add role" / "Edit" button + drawer: role name, Active / In active radio, and below it
  * every module with its rights in a table. The dashboard type is chosen once, when the role is created.
  */
-export function RoleDrawer({ role, modules, rights, granted }: Props) {
-  const { open, setOpen, state, formAction, value } = useDrawerForm(saveRole.bind(null, role ? role.id : null));
+export function RoleDrawer({ role, modules, rights, granted, control }: Props & { control?: DrawerControl }) {
+  const { open, setOpen, state, formAction, value } = useDrawerForm(saveRole.bind(null, role ? role.id : null), control);
   const fixed = !!role && role.is_system && role.kind === "admin"; // Super Admin: all rights, unchangeable
   const text = role
     ? { title: "Edit role", submit: "Save role", edit: `Edit ${role.name}` }
@@ -72,13 +72,13 @@ export function RoleDrawer({ role, modules, rights, granted }: Props) {
   return (
     <FormDrawer title={text.title} description="Choose what this role may do in each module."
       icon={<ShieldCheck />} open={open} onOpenChange={setOpen}
-      trigger={<TriggerButton editing={!!role} addLabel="Add role" editLabel={text.edit} />}>
-      <form action={formAction} className="space-y-5">
+      trigger={control ? undefined : <TriggerButton editing={!!role} addLabel="Add role" editLabel={text.edit} />}>
+      <form action={formAction} className="flex flex-1 flex-col gap-5">
         <FormMessage state={state.error ? state : {}} />
         <RoleFields role={role} modules={modules} rights={rights} granted={granted ?? []} fixed={fixed} value={value} />
-        <div className="sticky -bottom-5 -mx-5 border-t bg-background/95 px-5 py-4 backdrop-blur-sm">
-          {!fixed && <SubmitButton className="w-full">{text.submit}</SubmitButton>}
-        </div>
+        <DrawerActions>
+          {!fixed && <SubmitButton>{text.submit}</SubmitButton>}
+        </DrawerActions>
       </form>
     </FormDrawer>
   );

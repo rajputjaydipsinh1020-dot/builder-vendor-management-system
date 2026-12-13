@@ -7,7 +7,7 @@ const TODAY = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric"
  * @maintainer rajputjaydipsinh1020-dot
  * @since 2026-12-12
  * @updated 2026-12-12
- * @description Navy "blueprint" banner with the user's first name, today's date, the dashboard's single
+ * @description Indigo banner with the user's first name, today's date, the dashboard's single
  * hero figure (≥ 48px, proportional digits), supporting facts and action buttons.
  */
 export function DashboardHero({ name, figureLabel, figure, facts, children }: {
@@ -21,7 +21,7 @@ export function DashboardHero({ name, figureLabel, figure, facts, children }: {
 }) {
   const firstName = name.trim().split(/\s+/)[0] || "there";
   return (
-    <section className="relative mb-6 overflow-hidden rounded-2xl bg-chrome bg-blueprint px-6 py-7 text-on-chrome shadow-raised sm:px-8">
+    <section className="relative mb-6 overflow-hidden rounded-2xl bg-chrome px-6 py-7 text-on-chrome shadow-raised sm:px-8">
       <span className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-primary-bright/15 blur-3xl" aria-hidden />
       <div className="relative flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">

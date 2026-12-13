@@ -1,11 +1,11 @@
-// The browser's Supabase client (publishable key only). Used for the avatar upload;
-// Storage policies let only a super admin write to the avatars bucket.
+// The browser's Supabase client (publishable key only). Used for the avatar upload; Storage policies
+// let a super admin write any photo and every user only into their own folder (<user id>/…).
 import { createBrowserClient } from "@supabase/ssr";
-import { supabaseEnv } from "./env";
+import { cookieOptions, supabaseEnv } from "./env";
 
 export function createClient() {
   const { url, key } = supabaseEnv();
-  return createBrowserClient(url, key);
+  return createBrowserClient(url, key, { cookieOptions });
 }
 
 /** The public address of an uploaded avatar, or null when the user has none. */

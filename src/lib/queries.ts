@@ -95,3 +95,37 @@ export async function getHouseSummary(houseId: string) {
   if (error) throw new Error("Could not load the house totals.");
   return data as PurchaseSummary | null;
 }
+
+export type MonthPoint = { month: string; label: string; invoices: number; approved: number; paid: number };
+
+/**
+ * @author rajputjaydipsinh1020-dot
+ * @maintainer rajputjaydipsinh1020-dot
+ * @since 2026-12-13
+ * @updated 2026-12-13
+ * @description The last 6 months (oldest first, empty months = 0) of invoices and approved / paid amounts
+ * the user may see (RLS). Null when the view is missing (run supabase/upgrade-003.sql), so the rest of
+ * the dashboard still loads.
+ */
+export async function getMonthlySummary(): Promise<MonthPoint[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("invoice_monthly_summary").select("*");
+  if (error) {
+    // console.error("getMonthlySummary", { code: error.code });
+    return null;
+  }
+  const rows = data as { month: string; invoices: number; approved_amount: number; paid_amount: number }[];
+  const now = new Date();
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 1));
+    const month = d.toISOString().slice(0, 10);
+    const row = rows.find((r) => r.month === month);
+    return {
+      month,
+      label: d.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" }),
+      invoices: Number(row?.invoices ?? 0),
+      approved: Number(row?.approved_amount ?? 0),
+      paid: Number(row?.paid_amount ?? 0),
+    };
+  });
+}

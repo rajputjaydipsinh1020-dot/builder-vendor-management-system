@@ -10,6 +10,7 @@ import type { PaymentStatus } from "@/lib/types";
 import { validateInvoice, type ItemInput } from "@/lib/validation";
 import { SectionCard } from "./common";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { DrawerActions } from "./FormDrawer";
 import { FormMessage } from "./FormMessage";
 import { InvoicePaymentSection, PAYMENT_LABELS } from "./InvoicePaymentSection";
 
@@ -97,7 +98,7 @@ export function InvoiceForm({ houseCode, houseName }: { houseCode: string; house
   }
 
   return (
-    <form onSubmit={handleSubmit} className="@container space-y-5">
+    <form onSubmit={handleSubmit} className="@container flex flex-1 flex-col gap-5">
       <SectionCard title="Products" aside={<span className="text-sm text-muted-foreground">{rows.length} of 50</span>}>
         <div className="divide-y">
           {rows.map((row, index) => (
@@ -114,13 +115,13 @@ export function InvoiceForm({ houseCode, houseName }: { houseCode: string; house
       <InvoicePaymentSection paymentStatus={paymentStatus} setPaymentStatus={setPaymentStatus}
         amountPaid={amountPaid} setAmountPaid={setAmountPaid} total={total} paid={paid} />
 
-      <div className="sticky -bottom-5 -mx-5 space-y-3 border-t bg-background/95 px-5 py-4 backdrop-blur-sm">
-        <FormMessage state={{ error }} />
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+      <FormMessage state={{ error }} />
+      <DrawerActions>
+        <Button type="submit" disabled={pending}>
           {pending ? <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden /> : <Send aria-hidden />}
           {pending ? "Submitting…" : `Submit invoice · ${formatMoney(total / 100)}`}
         </Button>
-      </div>
+      </DrawerActions>
 
       <ConfirmDialog open={confirming} onOpenChange={setConfirming} title="Submit this invoice?"
         description={`It goes to the builder of ${houseName} (${houseCode}) for approval. You cannot edit it afterwards.`}

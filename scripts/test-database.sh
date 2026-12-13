@@ -17,6 +17,8 @@ run supabase/upgrade-001.sql
 run supabase/upgrade-001.sql
 run supabase/upgrade-002.sql
 run supabase/upgrade-002.sql
+run supabase/upgrade-003.sql
+run supabase/upgrade-003.sql
 OUT=""
 for file in supabase/tests/security_and_logic.test.sql supabase/tests/seed.test.sql supabase/tests/rbac.test.sql; do
   OUT+="$(run "$file" 2>&1)"$'\n' || { echo "$OUT"; exit 1; }

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { NavigationBridge } from "@/components/NavigationBridge";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -12,6 +14,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <TooltipProvider delayDuration={150}>{children}</TooltipProvider>
+        <Toaster position="top-right" richColors closeButton />
+        <NavigationBridge />
       </body>
     </html>
   );

@@ -93,7 +93,7 @@ export function NewInvoiceDrawer({ size }: { size?: "default" | "lg" }) {
       description={state.house ? "Add the products and the payment status." : "Find the house: type its House ID or scan its QR code."}
       trigger={<Button size={size}><Plus aria-hidden />New invoice</Button>}>
       {state.house ? (
-        <div className="space-y-5">
+        <div className="flex flex-1 flex-col gap-5">
           <SelectedHouse house={state.house} onChange={reset} />
           <InvoiceForm houseCode={state.house.house_code} houseName={state.house.name} />
         </div>

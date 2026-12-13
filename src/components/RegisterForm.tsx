@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { register } from "@/lib/api-client";
 import { FormMessage } from "./FormMessage";
+import { PasswordInput } from "./PasswordInput";
 import { SubmitButton } from "./SubmitButton";
 
 const ROLES = [
@@ -47,7 +48,7 @@ export function RegisterForm() {
       </div>
       <div className="grid gap-2">
         <Label htmlFor="reg-password">Password</Label>
-        <Input id="reg-password" type="password" name="password" autoComplete="new-password" required minLength={8} maxLength={72} aria-describedby="password-hint" />
+        <PasswordInput id="reg-password" name="password" autoComplete="new-password" required minLength={8} maxLength={72} aria-describedby="password-hint" />
         <span id="password-hint" className="hint">At least 8 characters, with a letter and a number.</span>
       </div>
       <SubmitButton className="w-full" pendingText="Creating account…">Create account</SubmitButton>

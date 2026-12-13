@@ -38,9 +38,7 @@ export const POST = route(async (request, { params }: Context) => {
     loginUrl: `${mailEnv()?.appUrl ?? request.nextUrl.origin}/login`, year: new Date().getFullYear(),
   });
   const sent = await sendMail({ to: user.email, ...mail });
-  return {
-    success: sent.sent
-      ? "Password reset and emailed. The user must change it at the next login."
-      : "Password reset, but the email could not be sent. Share the password yourself.",
-  };
+  return sent.sent
+    ? { success: "Password reset and emailed. The user must change it at the next login." }
+    : { success: "Password reset.", warning: "The email could not be sent. Share the password yourself." };
 });

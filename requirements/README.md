@@ -22,9 +22,9 @@ This folder holds every requirement from the assessment brief, split **one file 
 | 08 | Builder Financial Summary | `SUM` | Builder | [08-builder-financial-summary.md](08-builder-financial-summary.md) | 10 | 13 |
 | 09 | Non-Functional / Technical | `NFR` | System | [09-non-functional.md](09-non-functional.md) | 19 | 24 |
 | 10 | Submission & Deliverables | `DEL` | Developer | [10-submission-deliverables.md](10-submission-deliverables.md) | 9 | 13 |
-| 12 | Super Admin, RBAC and User Management | `RBAC` | Super admin | [12-admin-rbac.md](12-admin-rbac.md) | 12 | 12 |
+| 12 | Super Admin, RBAC and User Management | `RBAC` | Super admin | [12-admin-rbac.md](12-admin-rbac.md) | 22 | 23 |
 | 11 | Development phases (tracker) | – | – | [11-development-phases.md](11-development-phases.md) | – | – |
-| | **Total** | | | | **96** | **175** |
+| | **Total** | | | | **106** | **186** |
 
 ### Suggested build / test order
 

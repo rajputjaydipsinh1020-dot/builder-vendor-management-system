@@ -30,9 +30,13 @@ see approval status and the rejection reason.
    - **Already ran an older `schema.sql`?** Run `supabase/upgrade-001.sql` once instead. Without it the dashboards
      fail, because `dashboard_stats` now returns more columns. It is safe to run twice.
    - Then run `supabase/upgrade-002.sql` (super admin, roles / modules / rights, user management; new and old databases alike, safe to run twice).
+   - Then run `supabase/upgrade-003.sql` (rights enforced in the database too, profile editing, monthly chart view; safe to run twice).
    - Predefined super admin: run `supabase/seed-super-admin.sql` once (login `super.adminjr@yopmail.com` / `Admin@123`, demo only). Or make your own account the super admin: edit the e-mail in `supabase/bootstrap-super-admin.sql` and run it once (register that account first).
 3. For testing, turn **Confirm email** off (Authentication → Sign In / Providers → Email).
-4. Optional demo data: create the two demo accounts (section 3), then run `supabase/seed.sql` in the SQL Editor.
+4. Forgot password: the reset e-mail is sent by Supabase. Set your SMTP (e.g. Gmail app password) in
+   Authentication → Emails → SMTP Settings, and add `http://localhost:3000/auth/callback` (and your live
+   `<site>/auth/callback`) to Authentication → URL Configuration → Redirect URLs.
+5. Optional demo data: create the two demo accounts (section 3), then run `supabase/seed.sql` in the SQL Editor.
    It adds 3 houses and 5 invoices in every status, and can be run again (it replaces its own demo data).
 
 ## 2. Run locally
@@ -74,9 +78,12 @@ These accounts are created once through the **Register** page of the app, choosi
 | `POST /api/auth/register`         | anyone    | Create a builder or vendor account  |
 | `POST /api/auth/login`            | anyone    | Log in                              |
 | `POST /api/auth/logout`           | logged in | Log out                             |
-| `POST /api/houses`                | builder   | Create a house                      |
+| `POST /api/houses`                | `Houses:create` | Create a house                |
 | `GET /api/houses/by-code/:code`   | vendor    | Look up a house by House ID (New invoice drawer) |
 | `POST /api/auth/change-password`  | logged in | First-login / own password change   |
+| `POST /api/auth/forgot-password`  | anyone    | Send a Supabase password-reset e-mail (same answer whether or not the e-mail exists) |
+| `PATCH /api/profile`              | logged in | Edit own name, company, photo (never role / status) |
+| `POST /api/profile/password`      | logged in | Change own password (current password checked) |
 | `POST /api/admin/users`           | `Users:create` | Create a user and e-mail the login details |
 | `PATCH /api/admin/users/:id`      | `Users:update` | Edit a user (role, status, image)   |
 | `POST /api/admin/users/:id/password` | `Users:update` | Reset a password (e-mailed)     |
@@ -84,11 +91,11 @@ These accounts are created once through the **Register** page of the app, choosi
 | `POST /api/admin/modules`, `PATCH` / `DELETE …/:id` | `Modules:*` | Modules                  |
 | `POST /api/admin/rights`, `PATCH` / `DELETE …/:id`  | `Rights:*`  | Rights                   |
 | `POST /api/admin/dashboard-settings` | `Settings:update` | Widgets shown per role    |
-| `PATCH /api/houses/:id`           | owner     | Edit a house                        |
-| `DELETE /api/houses/:id`          | owner     | Delete a house that has no invoices |
-| `POST /api/invoices`              | vendor    | Submit an invoice                   |
-| `POST /api/invoices/:id/review`   | builder   | Approve or reject                   |
-| `POST /api/invoices/:id/payments` | vendor    | Record a payment                    |
+| `PATCH /api/houses/:id`           | `Houses:update` (owner) | Edit a house          |
+| `DELETE /api/houses/:id`          | `Houses:delete` (owner) | Delete a house that has no invoices |
+| `POST /api/invoices`              | `Invoices:create` | Submit an invoice           |
+| `POST /api/invoices/:id/review`   | `Invoices:approve` | Approve or reject          |
+| `POST /api/invoices/:id/payments` | `Payments:create` | Record a payment            |
 
 Lists and details are read by server-rendered pages, protected by Row Level Security.
 
@@ -134,13 +141,16 @@ PostgreSQL 15+, so it does not run directly in Windows Command Prompt.
 - Totals and balances are calculated in the database.
 - Only the house's builder can approve or reject, and only once; rejecting needs a reason of 5–500 characters.
 - API routes check login, role and input, and refuse requests from other websites.
+- Every action is checked against the role's rights (button hidden in the UI, 403 from the API, refused in the database).
+- Sessions: Supabase keeps the access JWT and refresh token in `sb-<project>-auth-token` cookies (`SameSite=Lax`,
+  `Secure` in production). Every server request verifies the JWT signature with `auth.getClaims()`; a cookie is never
+  trusted unchecked. The cookie is readable by the page's own JavaScript by Supabase design (the browser client needs it).
 
 ## 9. Known limitations
 
-- No password reset or profile editing screen.
 - Submitted invoices cannot be edited or resubmitted, and payments cannot be reversed.
 - QR scanning needs a camera (`localhost` or HTTPS); there is no image upload.
-- Invoice lists show the latest 200 that match the search / filters (no pagination).
+- Invoice lists load the latest 200 that match the search / filters, then page through them in the browser.
 - A network retry could submit the same invoice twice (the button is disabled while sending).
 - No GST/tax, notifications, live (Realtime) updates or export; the other side sees changes on the next page load.
 - Simplified on purpose: no unit-of-measure field (write it in the product name), the invoice date is the submission

@@ -5,7 +5,8 @@ export function friendlyError(error: { code?: string; message: string }): string
   if (error.code === "23503") {
     return "This house already has invoices, so it cannot be deleted.";
   }
-  if (error.code === "42501") return "You are not allowed to do that.";
+  // 42501 = no permission: our own "Unauthorized: ..." text from upgrade-003.sql, or a Row Level Security refusal.
+  if (error.code === "42501") return error.message.startsWith("Unauthorized:") ? error.message : "Unauthorized: you are not allowed to do that.";
   if (error.code === "23505") return "That name already exists. Choose another.";
   if (error.code === "23514") return "One of the values is not allowed. Check the form.";
   console.error(error); // full details stay in the server log

@@ -45,7 +45,8 @@ export type UserInput = {
   avatarPath: string;
 };
 
-export const AVATAR_PATH = /^[0-9a-f-]{36}\.(png|jpg|jpeg|webp)$/;
+/** "<uuid>.<ext>" (uploaded by the admin) or "<user id>/<uuid>.<ext>" (uploaded by the user on My profile). */
+export const AVATAR_PATH = /^([0-9a-f-]{36}\/)?[0-9a-f-]{36}\.(png|jpg|jpeg|webp)$/;
 
 /** creating: email and password are required; editing: only the profile fields are checked. */
 export function validateUser(input: UserInput, creating: boolean): string | null {

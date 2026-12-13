@@ -15,13 +15,14 @@ const keep = (formData: FormData, result: FormState): FormState => {
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
-/** Uploads the chosen image to the avatars bucket; returns its file name, "" for none, or an error. */
-async function uploadAvatar(file: FormDataEntryValue | null, current: string): Promise<{ path: string } | { error: string }> {
+/** Uploads the chosen image to the avatars bucket (in `folder`, e.g. the user's own id); returns its path,
+ * the current one when no file was chosen, or an error. */
+export async function uploadAvatar(file: FormDataEntryValue | null, current: string, folder = ""): Promise<{ path: string } | { error: string }> {
   if (!(file instanceof File) || file.size === 0) return { path: current };
   const ext = IMAGE_TYPES[file.type];
   if (!ext) return { error: "The image must be a PNG, JPG or WebP file." };
   if (file.size > MAX_IMAGE_BYTES) return { error: "The image must be 2 MB or smaller." };
-  const path = `${crypto.randomUUID()}.${ext}`;
+  const path = `${folder ? `${folder}/` : ""}${crypto.randomUUID()}.${ext}`;
   const { error } = await createClient().storage.from("avatars").upload(path, file, { contentType: file.type });
   return error ? { error: "Could not upload the image. Try again." } : { path };
 }

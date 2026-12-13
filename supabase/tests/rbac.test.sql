@@ -96,3 +96,77 @@ select t.expect(not (select must_change_password from public.profiles where id =
 reset role;
 select t.denied($$insert into auth.users (email, raw_user_meta_data) values ('evil@test.local','{"role":"admin","full_name":"Evil"}')$$, 'sign-up metadata cannot make an admin');
 select t.expect((select count(*) from public.profiles where role = 'admin') = 1, 'only the bootstrapped admin exists');
+
+-- =====================================================================
+-- Regression (upgrade-003): a role's rights are enforced IN THE DATABASE too, so a user without a
+-- right is refused even when they call Supabase directly with their own token (no Next.js API).
+-- =====================================================================
+reset role;
+create function t.denied_with(stmt text, expected text, label text) returns void language plpgsql as $$
+begin
+  begin
+    execute stmt;
+  exception when others then
+    if sqlerrm not like '%' || expected || '%' then raise exception 'FAIL: % (wrong error: %)', label, sqlerrm; end if;
+    raise notice 'PASS: % (blocked: %)', label, sqlerrm;
+    return;
+  end;
+  raise exception 'FAIL: % was allowed', label;
+end $$;
+grant execute on function t.denied_with(text, text, text) to authenticated;
+
+select t.expect((select count(*) from public.role_permissions rp join public.roles r on r.id = rp.role_id
+                 where r.is_system and r.kind = 'admin') = 0, 'the Super Admin role stores no permission rows');
+
+-- Two read-only custom roles and one user for each, plus a house of the read-only builder.
+insert into public.roles (name, kind) values ('Viewer vendor', 'vendor'), ('Viewer builder', 'builder');
+insert into public.role_permissions (role_id, module_id, right_id)
+select ro.id, m.id, r.id from public.roles ro, public.modules m, public.rights r
+where ro.name in ('Viewer vendor', 'Viewer builder') and m.name in ('Dashboard', 'Houses', 'Invoices', 'Payments') and r.name = 'read';
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000c9', 'viewer-v@test.local', '{"role":"vendor","full_name":"Viewer Vendor"}'),
+  ('00000000-0000-0000-0000-0000000000b9', 'viewer-b@test.local', '{"role":"builder","full_name":"Viewer Builder"}');
+insert into public.houses (owner_id, name, address) values ('00000000-0000-0000-0000-0000000000b9', 'Viewer Villa', '1 Test Road, Pune');
+select house_code as viewer_code, id as viewer_house from public.houses where owner_id = '00000000-0000-0000-0000-0000000000b9' \gset
+
+-- While c9 still has the default Vendor role: one invoice on b9's house (pending, unpaid).
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c9';
+select public.create_invoice(:'viewer_code', '[{"product_name":"Sand","quantity":2,"unit_price":50}]', 'unpaid') as viewer_invoice \gset
+select t.expect(public.has_permission('Invoices', 'create'), 'the default Vendor role has Invoices: create');
+
+-- Now both users get the read-only roles.
+reset role;
+update public.profiles set role_id = (select id from public.roles where name = 'Viewer vendor') where id = '00000000-0000-0000-0000-0000000000c9';
+update public.profiles set role_id = (select id from public.roles where name = 'Viewer builder') where id = '00000000-0000-0000-0000-0000000000b9';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c9';
+select t.expect(not public.has_permission('Invoices', 'create'), 'the read-only vendor has no Invoices: create');
+select t.expect(public.has_permission('Invoices', 'read'), 'the read-only vendor keeps Invoices: read');
+select t.denied_with(format('select public.create_invoice(%L, %L, %L)', :'viewer_code', '[{"product_name":"x","quantity":1,"unit_price":1}]', 'unpaid'),
+  'Invoices: create', 'vendor without Invoices: create cannot create an invoice by calling the database directly');
+select t.denied_with(format('select public.record_payment(%L, 10)', :'viewer_invoice'),
+  'Payments: create', 'vendor without Payments: create cannot record a payment directly');
+select t.expect((select count(*) from public.find_house_by_code(:'viewer_code')) = 1, 'Houses: read still finds a house by its ID');
+select t.expect((select count(*) from public.invoices where id = :'viewer_invoice') = 1, 'Invoices: read still shows the own invoice');
+
+-- Own profile: name and company only; never another user's photo folder.
+select public.update_my_profile('Viewer Vendor Two', 'Viewer Co', null);
+select t.expect((select full_name from public.profiles where id = '00000000-0000-0000-0000-0000000000c9') = 'Viewer Vendor Two', 'a user edits their own name');
+select t.expect((select role_id from public.profiles where id = '00000000-0000-0000-0000-0000000000c9') = (select id from public.roles where name = 'Viewer vendor'), 'editing the profile never changes the role');
+select t.denied_with($$select public.update_my_profile('Viewer', '', '00000000-0000-0000-0000-0000000000b1/00000000-0000-4000-8000-000000000001.png')$$,
+  'Invalid image', 'a user cannot point their photo at another user''s folder');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b9';
+select t.denied_with(format('select public.review_invoice(%L, %L)', :'viewer_invoice', 'approved'),
+  'Invoices: approve', 'builder without Invoices: approve cannot approve by calling the database directly');
+select t.denied($$insert into public.houses (name, address) values ('New', '2 Test Road, Pune')$$, 'builder without Houses: create cannot insert a house');
+select t.changes_nothing(format('update public.houses set name = %L where id = %L', 'Renamed', :'viewer_house'), 'builder without Houses: update cannot rename a house');
+select t.changes_nothing(format('delete from public.houses where id = %L', :'viewer_house'), 'builder without Houses: delete cannot delete a house');
+
+-- The super admin holds every right with no stored rows.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+select t.expect(public.has_permission('Invoices', 'approve') and public.has_permission('Settings', 'update') and public.has_permission('Reports', 'read'),
+  'the super admin has every right, also on modules added later');
+reset role;
