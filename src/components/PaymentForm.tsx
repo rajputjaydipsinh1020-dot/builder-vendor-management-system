@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { recordPayment } from "@/lib/api-client";
 import { formatMoney } from "@/lib/money";
 import type { FormState } from "@/lib/types";
-import { FormDrawer } from "./FormDrawer";
+import { DrawerActions, FormDrawer } from "./FormDrawer";
 import { FormMessage } from "./FormMessage";
 import { SubmitButton } from "./SubmitButton";
 
@@ -46,7 +46,7 @@ export function PaymentForm({ invoiceId, outstanding, canPay }: { invoiceId: str
       </div>
       <FormDrawer title="Record a payment" description={`Outstanding ${formatMoney(outstanding)}`} icon={<Banknote />}
         open={open} onOpenChange={setOpen} trigger={<Button size="lg" className="w-full sm:w-auto"><Banknote aria-hidden />Record payment</Button>}>
-        <form action={formAction} className="space-y-5">
+        <form action={formAction} className="flex flex-1 flex-col gap-5">
           <FormMessage state={state.error ? state : {}} />
           <div className="grid gap-2">
             <Label htmlFor="pay-amount">Amount received</Label>
@@ -57,7 +57,7 @@ export function PaymentForm({ invoiceId, outstanding, canPay }: { invoiceId: str
             <Label htmlFor="pay-note">Note (optional)</Label>
             <Input id="pay-note" name="note" maxLength={200} placeholder="Cash, UPI, cheque no." defaultValue={state.values?.note} />
           </div>
-          <SubmitButton className="w-full">Record payment</SubmitButton>
+          <DrawerActions><SubmitButton>Record payment</SubmitButton></DrawerActions>
         </form>
       </FormDrawer>
       {state.success && <div className="w-full"><FormMessage state={{ success: state.success }} /></div>}

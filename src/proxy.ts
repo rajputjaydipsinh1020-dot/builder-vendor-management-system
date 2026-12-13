@@ -3,7 +3,7 @@
 // 2. Sends visitors who are not logged in to /login.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseEnv } from "@/lib/supabase/env";
+import { cookieOptions, supabaseEnv } from "@/lib/supabase/env";
 
 /**
  * @author rajputjaydipsinh1020-dot
@@ -17,6 +17,7 @@ export async function proxy(request: NextRequest) {
   const { url, key } = supabaseEnv();
 
   const supabase = createServerClient(url, key, {
+    cookieOptions,
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -34,7 +35,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const path = request.nextUrl.pathname;
-  const isPublic = path === "/login" || path === "/register" || path.startsWith("/auth/");
+  const isPublic = path === "/login" || path === "/register" || path === "/forgot-password" || path.startsWith("/auth/");
   // API routes check the login themselves and reply with JSON instead of redirecting.
   const isApi = path.startsWith("/api/");
   if (!data?.claims && !isPublic && !isApi) {

@@ -1,4 +1,5 @@
 // Runs in the browser. The forms call these functions, and these call the API routes.
+import { navigate } from "./navigation";
 import type { FormState } from "./types";
 import type { InvoiceInput } from "./validation";
 
@@ -11,7 +12,10 @@ export async function send(url: string, method: string, body?: unknown): Promise
     });
     const data = await response.json();
     if (data.redirect) {
-      window.location.assign(data.redirect);
+      // Log in / log out / password changes reload the whole page (new session, fresh state);
+      // everything else moves on inside the app, so the sidebar is not reloaded.
+      if (url.startsWith("/api/auth/")) window.location.assign(data.redirect);
+      else navigate(data.redirect);
       return new Promise<FormState>(() => {}); // keep the button disabled while the page changes
     }
     return data;
@@ -33,6 +37,7 @@ async function submitForm(url: string, method: string, formData: FormData): Prom
 
 export const login = (_prev: FormState, formData: FormData) => submitForm("/api/auth/login", "POST", formData);
 export const register = (_prev: FormState, formData: FormData) => submitForm("/api/auth/register", "POST", formData);
+export const forgotPassword = (_prev: FormState, formData: FormData) => submitForm("/api/auth/forgot-password", "POST", formData);
 export const logout = async () => {
   const result = await send("/api/auth/logout", "POST");
   if (result.error) window.alert(result.error);

@@ -22,17 +22,29 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 /**
  * @author rajputjaydipsinh1020-dot
  * @maintainer rajputjaydipsinh1020-dot
- * @since 2026-12-11
- * @updated 2026-12-12
- * @description Call at the top of every protected page: logged in, account active, password already
- * changed (first login goes to /change-password), and the right kind of account.
+ * @since 2026-12-13
+ * @updated 2026-12-13
+ * @description Any logged-in user whose account is active and whose first-login password is already
+ * changed (inactive → signed out, first login → /change-password). Used by the shared app layout and /profile.
  */
-export async function requireRole(role: Role): Promise<Profile> {
+export async function requireUser(): Promise<Profile> {
   const profile = await getProfile();
   if (!profile) redirect("/login");
   if (profile.status !== "active") redirect("/auth/signout?reason=inactive");
   if (profile.must_change_password) redirect("/change-password");
-  // The super admin may open every area (read-only there: the API routes of builder / vendor stay closed to them).
-  if (profile.role !== role && profile.role !== "admin") redirect(`/${profile.role}`);
+  return profile;
+}
+
+/**
+ * @author rajputjaydipsinh1020-dot
+ * @maintainer rajputjaydipsinh1020-dot
+ * @since 2026-12-11
+ * @updated 2026-12-13
+ * @description Call at the top of every protected page: requireUser() plus the right kind of account
+ * (anyone else goes to their own dashboard).
+ */
+export async function requireRole(role: Role): Promise<Profile> {
+  const profile = await requireUser();
+  if (profile.role !== role) redirect(`/${profile.role}`);
   return profile;
 }

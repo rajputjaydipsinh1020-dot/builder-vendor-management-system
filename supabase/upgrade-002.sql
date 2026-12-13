@@ -88,16 +88,7 @@ on conflict (name) do nothing;
 insert into public.role_permissions (role_id, module_id, right_id)
 select ro.id, m.id, r.id
 from (values
-  ('Super Admin', 'Dashboard', 'read'),
-  ('Super Admin', 'Users',     'create'), ('Super Admin', 'Users',   'read'),
-  ('Super Admin', 'Users',     'update'), ('Super Admin', 'Users',   'delete'),
-  ('Super Admin', 'Roles',     'create'), ('Super Admin', 'Roles',   'read'),
-  ('Super Admin', 'Roles',     'update'), ('Super Admin', 'Roles',   'delete'),
-  ('Super Admin', 'Modules',   'create'), ('Super Admin', 'Modules', 'read'),
-  ('Super Admin', 'Modules',   'update'), ('Super Admin', 'Modules', 'delete'),
-  ('Super Admin', 'Rights',    'create'), ('Super Admin', 'Rights',  'read'),
-  ('Super Admin', 'Rights',    'update'), ('Super Admin', 'Rights',  'delete'),
-  ('Super Admin', 'Settings',  'read'),   ('Super Admin', 'Settings', 'update'),
+  -- Super Admin: no rows. It holds every right through my_permissions().
   ('Builder', 'Dashboard', 'read'),
   ('Builder', 'Houses',    'create'), ('Builder', 'Houses', 'read'),
   ('Builder', 'Houses',    'update'), ('Builder', 'Houses', 'delete'),

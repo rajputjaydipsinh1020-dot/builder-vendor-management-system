@@ -8,6 +8,7 @@ Supabase (PostgreSQL 15+). The source of truth is the SQL in [`supabase/`](../su
 | `supabase/policies.sql` | Grants, Row Level Security policies, function permissions | New project, right after `schema.sql` |
 | `supabase/upgrade-001.sql` | Brings a database created **before** 2026-12-12 up to date (rejection reason rule, new dashboard fields, `vendor_purchase_summary`). Safe to run more than once | Existing project only |
 | `supabase/upgrade-002.sql` | Super admin + RBAC: enum value `admin`, tables `roles`, `modules`, `rights`, `role_permissions`, `dashboard_widgets`; `profiles.role_id/status/avatar_path/must_change_password`; security-definer functions `admin_*`, `my_permissions`, `clear_must_change_password`; `avatars` storage bucket. Run after `policies.sql` and `upgrade-001.sql`; safe to run twice | Every project (new and existing) |
+| `supabase/upgrade-003.sql` | Rights enforced in the database: `has_permission()`, triggers `invoices_check_rights` / `payments_check_rights`, `Houses:*` checks in the house policies and `find_house_by_code`; Super Admin keeps no permission rows (all modules × rights); `update_my_profile()`; own-folder avatar uploads; view `invoice_monthly_summary`. Run after `upgrade-002.sql`; safe to run twice | Every project (new and existing) |
 | `supabase/bootstrap-super-admin.sql` | Promotes one e-mail to Super Admin (edit the address first) | Once, after `upgrade-002.sql` |
 | `supabase/seed.sql` | Demo data: 3 houses, 5 invoices in every status | After registering `builder@example.com` and `vendor@example.com` in the app |
 | `supabase/tests/*.sql` | RLS / RPC / seed tests on a throwaway local PostgreSQL | `npm run test:db` |
@@ -108,6 +109,7 @@ erDiagram
 | `house_purchase_summary` | Approved totals per house: invoices, purchases, paid, outstanding | Builder dashboard "Purchases by house", house page totals |
 | `vendor_purchase_summary` | Approved totals per (vendor, builder), with the vendor's newest name | Builder dashboard "Purchases by vendor" |
 | `recent_transactions` | Invoices and payments in one newest-first list | Both dashboards |
+| `invoice_monthly_summary` | Last 6 months: invoices, approved amount, paid amount per month | "Invoice value by month" chart on every dashboard |
 
 ## 5. Functions (RPC)
 
@@ -121,6 +123,9 @@ All are `set search_path = ''`. `security definer` functions check the caller th
 | `record_payment(invoice_id, amount, note)` | definer | vendor (own invoice) | Locks the invoice, refuses rejected invoices and overpayment, inserts the payment and raises `amount_paid` |
 | `review_invoice(invoice_id, decision, remarks)` | definer | builder (own house) | Locks the invoice, only from `pending`; reject needs a 5–500 character reason; sets `status`, `rejection_remarks`, `reviewed_at` |
 | `dashboard_stats()` | **invoker**, stable | logged-in | Houses, invoices, pending count + amount, rejected count, and approved purchases / paid / outstanding of the caller's own rows |
+| `has_permission(module, right)` | definer, stable | logged-in | True when the caller's role grants the pair (Super Admin: always, for every active module) |
+| `update_my_profile(full_name, company_name, avatar_path)` | definer | logged-in | Edits the caller's own name, company and photo (photo only inside their own `<uid>/` folder); never role or status |
+| `check_invoice_rights()`, `check_payment_rights()` | triggers | – | Refuse a new invoice without `Invoices:create`, a status change without `Invoices:approve` and a payment without `Payments:create` (the first payment saved with a new invoice is covered by `Invoices:create`) |
 | `handle_new_user()`, `set_updated_at()` | triggers | – | Not callable by users |
 
 Errors written with `raise exception` reach the user as plain messages (`friendlyError` in `src/lib/errors.ts`).
@@ -138,6 +143,8 @@ RLS is enabled on every table. `policies.sql` first revokes Supabase's default r
 | Views | select | Inherit the table policies (security invoker) |
 | Functions | execute on the RPC above (not the triggers) | Each RPC checks role and ownership |
 
+Since `upgrade-003.sql` the role's rights are checked **in the database too**, not only in the API: a user who calls the RPC or the REST API directly with their own JWT still gets `Unauthorized: your role does not have <Module>: <right>.` (SQLSTATE 42501). House insert / update / delete policies require `Houses:create` / `update` / `delete`.
+
 There are **no** insert / update / delete grants on `invoices`, `invoice_items` or `payments`: money changes only through the RPC functions. `anon` (not logged in) has no access to anything.
 
 ## 7. Setup order
@@ -147,6 +154,8 @@ New Supabase project:
 1. SQL editor → run `supabase/schema.sql`, then `supabase/policies.sql`.
 2. Register the demo accounts in the app: `builder@example.com` (Builder) and `vendor@example.com` (Vendor).
 3. SQL editor → run `supabase/seed.sql`. Safe to run again: it first removes its own demo data.
+
+Every project: then run `supabase/upgrade-002.sql` and `supabase/upgrade-003.sql` (both safe to run twice).
 
 Existing project (created before 2026-12-12): run `supabase/upgrade-001.sql` once; without it the dashboards fail, because `dashboard_stats` returns new columns.
 

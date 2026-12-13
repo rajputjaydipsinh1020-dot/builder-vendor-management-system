@@ -10,7 +10,7 @@ import { reviewInvoice } from "@/lib/api-client";
 import type { FormState } from "@/lib/types";
 import { validateReview } from "@/lib/validation";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { FormDrawer } from "./FormDrawer";
+import { DrawerActions, FormDrawer } from "./FormDrawer";
 import { FormMessage } from "./FormMessage";
 
 type Decision = "approved" | "rejected";
@@ -65,7 +65,7 @@ export function ReviewForm({ invoiceId, pendingReview }: { invoiceId: string; pe
       </div>
       <FormDrawer title="Review this invoice" description="The decision is final." icon={<ClipboardCheck />}
         open={open} onOpenChange={setOpen} trigger={<Button size="lg" className="w-full sm:w-auto"><ClipboardCheck aria-hidden />Review invoice</Button>}>
-        <form ref={formRef} className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+        <form ref={formRef} className="flex flex-1 flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
           <FormMessage state={clientError ? { error: clientError } : state} />
           <div className="grid gap-2">
             <Label htmlFor="review-remarks">Rejection reason (needed only to reject)</Label>
@@ -73,10 +73,10 @@ export function ReviewForm({ invoiceId, pendingReview }: { invoiceId: string; pe
               placeholder="For example: rate does not match the purchase order" />
             <span className="hint">5 to 500 characters. The vendor sees it.</span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button type="button" size="lg" disabled={busy} onClick={() => ask("approved")}><Check aria-hidden />Approve</Button>
-            <Button type="button" size="lg" variant="destructive" disabled={busy} onClick={() => ask("rejected")}><X aria-hidden />Reject</Button>
-          </div>
+          <DrawerActions>
+            <Button type="button" variant="destructive" disabled={busy} onClick={() => ask("rejected")}><X aria-hidden />Reject</Button>
+            <Button type="button" disabled={busy} onClick={() => ask("approved")}><Check aria-hidden />Approve</Button>
+          </DrawerActions>
         </form>
       </FormDrawer>
       <ConfirmDialog

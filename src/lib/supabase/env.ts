@@ -7,3 +7,11 @@ export function supabaseEnv() {
   }
   return { url, key };
 }
+
+/**
+ * Options of the session cookies (sb-<project>-auth-token, which hold the access JWT + refresh token).
+ * secure = only sent over HTTPS in production; sameSite lax = not sent by other sites' forms (CSRF).
+ * Not httpOnly: the browser client needs the token for the avatar upload, as Supabase SSR intends;
+ * the server never trusts the cookie without verifying the JWT (auth.getClaims()).
+ */
+export const cookieOptions = { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production" } as const;

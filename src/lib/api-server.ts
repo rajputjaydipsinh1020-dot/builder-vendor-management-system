@@ -4,6 +4,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getProfile } from "./auth";
 import { can } from "./permissions";
+import { unauthorized } from "./rbac";
 import { friendlyError } from "./errors";
 import type { Role } from "./types";
 
@@ -54,17 +55,23 @@ export const text = (value: unknown) => (typeof value === "string" ? value.trim(
  * @author rajputjaydipsinh1020-dot
  * @maintainer rajputjaydipsinh1020-dot
  * @since 2026-12-11
- * @updated 2026-12-12
+ * @updated 2026-12-13
  * @description Only lets a logged-in, active user with the right kind of account continue. With
  * `needs` the user's role must also hold that right on that module (RBAC). A user who still has to
  * change the first-login password is refused.
  */
-export async function authorize(role: Role, needs?: { module: string; right: string }) {
+/** Any logged-in, active user who has already changed the first-login password (e.g. My profile). */
+export async function authorizeUser() {
   const profile = await getProfile();
   if (!profile) throw new ApiError(401, "Please log in again.");
   if (profile.status !== "active") throw new ApiError(403, "Your account is inactive.");
   if (profile.must_change_password) throw new ApiError(403, "Change your password first.");
+  return profile;
+}
+
+export async function authorize(role: Role, needs?: { module: string; right: string }) {
+  const profile = await authorizeUser();
   if (profile.role !== role) throw new ApiError(403, "You are not allowed to do that.");
-  if (needs && !(await can(needs.module, needs.right))) throw new ApiError(403, "You are not allowed to do that.");
+  if (needs && !(await can(needs.module, needs.right))) throw new ApiError(403, unauthorized(needs.module, needs.right));
   return profile;
 }

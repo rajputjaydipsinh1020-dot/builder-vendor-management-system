@@ -8,11 +8,10 @@ import type { InvoiceStatus, PaymentStatus } from "@/lib/types";
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-sm break-words text-muted-foreground">{subtitle}</p>}
-        <span className="mt-3 block h-1 w-12 rounded-full bg-linear-to-r from-primary to-primary-bright" aria-hidden />
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0 space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+        {subtitle && <p className="text-sm break-words text-muted-foreground">{subtitle}</p>}
       </div>
       {children && <div className="flex flex-wrap gap-2 print:hidden">{children}</div>}
     </div>
@@ -26,6 +25,7 @@ const STAT_TONES = {
   success: { tile: "bg-success-soft text-success-ink ring-1 ring-success/15", bar: "bg-success" },
   warning: { tile: "bg-warning-soft text-warning-ink ring-1 ring-warning/25", bar: "bg-warning" },
   danger: { tile: "bg-danger-soft text-danger-ink ring-1 ring-destructive/15", bar: "bg-destructive" },
+  info: { tile: "bg-info-soft text-info-ink ring-1 ring-info/15", bar: "bg-info" },
 };
 
 /**

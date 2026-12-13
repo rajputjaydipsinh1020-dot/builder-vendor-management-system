@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { saveDashboard } from "@/lib/admin-client";
 import type { WidgetDef } from "@/lib/dashboard-widgets";
-import { FormDrawer } from "../FormDrawer";
+import { DrawerActions, FormDrawer } from "../FormDrawer";
 import { FormMessage } from "../FormMessage";
 import { SubmitButton } from "../SubmitButton";
 import { useDrawerForm } from "../use-drawer-form";
@@ -27,7 +27,7 @@ export function DashboardSettingsDrawer({ roleId, roleName, widgets, enabled }: 
     <FormDrawer title={`${roleName} dashboard`} description="Choose what the users of this role see on their dashboard."
       icon={<LayoutDashboard />} open={open} onOpenChange={setOpen}
       trigger={<Button variant="outline"><SlidersHorizontal aria-hidden />Customise</Button>}>
-      <form action={formAction} className="space-y-5">
+      <form action={formAction} className="flex flex-1 flex-col gap-5">
         <FormMessage state={state.error ? state : {}} />
         <ul className="grid gap-3 sm:grid-cols-2">
           {widgets.map((widget) => (
@@ -40,9 +40,9 @@ export function DashboardSettingsDrawer({ roleId, roleName, widgets, enabled }: 
             </li>
           ))}
         </ul>
-        <div className="sticky -bottom-5 -mx-5 border-t bg-background/95 px-5 py-4 backdrop-blur-sm">
-          <SubmitButton className="w-full">Save dashboard</SubmitButton>
-        </div>
+        <DrawerActions>
+          <SubmitButton>Save dashboard</SubmitButton>
+        </DrawerActions>
       </form>
     </FormDrawer>
   );

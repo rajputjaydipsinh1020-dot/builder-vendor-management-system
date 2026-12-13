@@ -123,6 +123,7 @@ export type FoundHouse = { house_code: string; name: string; address: string; bu
 export type FormState = {
   error?: string;
   success?: string;
+  warning?: string; // shown as a warning toast next to the success one
   values?: Record<string, string>; // lets the form keep what the user typed
   house?: FoundHouse; // GET /api/houses/by-code/:code
 };

@@ -36,9 +36,7 @@ export const POST = route(async (request) => {
     loginUrl: `${mailEnv()?.appUrl ?? request.nextUrl.origin}/login`, year: new Date().getFullYear(),
   });
   const sent = await sendMail({ to: input.email, ...mail });
-  return {
-    success: sent.sent
-      ? "User created. A welcome email with the login details was sent."
-      : "User created, but the email could not be sent. Check the SMTP settings in .env.local and share the password yourself.",
-  };
+  return sent.sent
+    ? { success: "User created. A welcome email with the login details was sent." }
+    : { success: "User created.", warning: "The email could not be sent. Check the SMTP settings in .env.local and share the password yourself." };
 });

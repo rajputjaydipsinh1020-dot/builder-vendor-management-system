@@ -6,7 +6,7 @@ import { formatShare } from "@/lib/dashboard";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-function ChartCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+export function ChartCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
     <Card className="gap-5 px-5 py-5">
       <div>

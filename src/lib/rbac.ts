@@ -4,6 +4,9 @@
 export const RIGHT_NAMES = ["create", "read", "update", "delete", "approve", "export", "print"] as const;
 export type RightName = (typeof RIGHT_NAMES)[number];
 
+/** The 403 text when the role lacks a right, e.g. "Unauthorized: your role does not have Invoices: create." */
+export const unauthorized = (module: string, right: string) => `Unauthorized: your role does not have ${module}: ${right}.`;
+
 /** One permission as "Module:right", e.g. "Houses:create". */
 export const permissionKey = (module: string, right: string) => `${module}:${right}`;
 
@@ -31,30 +34,30 @@ export const ACTION_MAP: readonly { module: string; right: RightName; controls: 
   { module: "Dashboard", right: "read", controls: "Dashboard menu item and page (the widgets shown come from Dashboard settings)" },
   { module: "Houses", right: "read", controls: "Houses / Find house menu items, house pages, house lookup by House ID or QR" },
   { module: "Houses", right: "create", controls: "Add house button and POST /api/houses" },
-  { module: "Houses", right: "update", controls: "Edit house button and PATCH /api/houses/:id" },
-  { module: "Houses", right: "delete", controls: "Delete house button and DELETE /api/houses/:id" },
+  { module: "Houses", right: "update", controls: "Edit in the Houses Action column and PATCH /api/houses/:id" },
+  { module: "Houses", right: "delete", controls: "Delete in the Houses Action column and DELETE /api/houses/:id" },
   { module: "Houses", right: "export", controls: "Download QR button" },
   { module: "Houses", right: "print", controls: "Print QR button" },
   { module: "Invoices", right: "read", controls: "Invoices / My invoices menu items, invoice list and detail, review-pending and My invoices buttons" },
   { module: "Invoices", right: "create", controls: "New invoice / Create invoice buttons and POST /api/invoices" },
-  { module: "Invoices", right: "approve", controls: "Approve / Reject form and POST /api/invoices/:id/review" },
+  { module: "Invoices", right: "approve", controls: "Review in the Invoices Action column, Approve / Reject form and POST /api/invoices/:id/review" },
   { module: "Payments", right: "read", controls: "Payment history and paid / outstanding figures on an invoice" },
-  { module: "Payments", right: "create", controls: "Record payment form and POST /api/invoices/:id/payments" },
+  { module: "Payments", right: "create", controls: "Record payment in the Invoices Action column, payment form and POST /api/invoices/:id/payments" },
   { module: "Users", right: "read", controls: "Users menu item and page" },
   { module: "Users", right: "create", controls: "Add user button and POST /api/admin/users (sends the welcome e-mail)" },
-  { module: "Users", right: "update", controls: "Edit user and Reset password buttons" },
+  { module: "Users", right: "update", controls: "Edit (also a row click) and Reset password in the Users Action column" },
   { module: "Roles", right: "read", controls: "Roles menu item and page" },
   { module: "Roles", right: "create", controls: "Add role button" },
-  { module: "Roles", right: "update", controls: "Edit role button (module-by-right table)" },
-  { module: "Roles", right: "delete", controls: "Delete role button" },
+  { module: "Roles", right: "update", controls: "Edit in the Roles Action column (also a row click; module-by-right table)" },
+  { module: "Roles", right: "delete", controls: "Delete in the Roles Action column" },
   { module: "Modules", right: "read", controls: "Modules menu item and page" },
   { module: "Modules", right: "create", controls: "Add module button" },
-  { module: "Modules", right: "update", controls: "Edit module button" },
-  { module: "Modules", right: "delete", controls: "Delete module button" },
+  { module: "Modules", right: "update", controls: "Edit in the Modules Action column (also a row click)" },
+  { module: "Modules", right: "delete", controls: "Delete in the Modules Action column" },
   { module: "Rights", right: "read", controls: "Rights menu item and page" },
   { module: "Rights", right: "create", controls: "Add right button" },
-  { module: "Rights", right: "update", controls: "Edit right button" },
-  { module: "Rights", right: "delete", controls: "Delete right button" },
-  { module: "Settings", right: "read", controls: "Dashboard settings link (bottom of the sidebar) and page" },
+  { module: "Rights", right: "update", controls: "Edit in the Rights Action column (also a row click)" },
+  { module: "Rights", right: "delete", controls: "Delete in the Rights Action column" },
+  { module: "Settings", right: "read", controls: "Dashboard settings menu item (sidebar System group) and page" },
   { module: "Settings", right: "update", controls: "Save dashboard settings" },
 ];

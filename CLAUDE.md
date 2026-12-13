@@ -33,13 +33,13 @@
 | Audit | `npm audit --audit-level=high` |
 
 ## Folder map
-- `src/app/builder/**`, `src/app/vendor/**` — role pages (Server Components, `requireRole()` first).
+- `src/app/(app)/` — signed-in route group: one `layout.tsx` (`requireUser()` + `DashboardShell`, so the sidebar never reloads) holding `builder/**`, `vendor/**`, `admin/**` (area layouts only `requireRole()`) and `profile/`.
 - `src/app/api/<resource>/**/route.ts` — all writes, wrapped in `route()` from `src/lib/api-server.ts`.
-- `src/components/` — app components (`common.tsx` = small shared pieces, `ConfirmDialog.tsx`, `FormDrawer.tsx` = shadcn Drawer every form opens in, `DashboardHero` / `DashboardCharts` / `RankedBars` = dashboard KPIs); `src/components/ui/` — shadcn/ui (generated via `npx shadcn add`, not linted; only touch-size, card shadow and primary-hover tweaks).
-- `src/lib/` — logic, validation, queries, Supabase clients, `search.ts` (search text / invoice no.), `redirect.ts` (`safeNextPath`), `house-code.ts` (House ID + QR link), `dashboard.ts` (KPIs derived from `dashboard_stats`).
-- `src/app/admin/**` + `src/components/admin/` — super admin pages / drawers; `src/lib/{rbac,permissions,admin-*,dashboard-widgets,nav}.ts` — permissions and admin logic; `src/lib/mail/` — SMTP (nodemailer) and the welcome template.
+- `src/components/` — app components (`common.tsx` = small shared pieces, `ConfirmDialog.tsx`, `FormDrawer.tsx` = shadcn Drawer every form opens in, `DashboardHero` / `DashboardCharts` / `RankedBars` + `charts/` = dashboard KPIs, `tables/` = react-data-table-component lists (toolbar + Action icon column), `AppTopBar.tsx` = breadcrumb + account menu, `use-drawer-form.ts` = close + toast on save, `PasswordInput.tsx` = eye toggle); `src/components/ui/` — shadcn/ui (generated via `npx shadcn add`, not linted; only touch-size, card shadow and primary-hover tweaks).
+- `src/lib/` — logic, validation, queries, Supabase clients, `search.ts` (search text / invoice no.), `redirect.ts` (`safeNextPath`), `house-code.ts` (House ID + QR link), `dashboard.ts` (KPIs derived from `dashboard_stats`), `navigation.ts` (client redirects without a full reload), `profile-client.ts`.
+- `src/app/(app)/admin/**` + `src/components/admin/` — super admin pages / drawers; `src/lib/{rbac,permissions,admin-*,dashboard-widgets,nav}.ts` — permissions and admin logic; `src/lib/mail/` — SMTP (nodemailer) and the welcome template.
 - `src/proxy.ts` — session refresh + anonymous redirect to `/login?next=`. `tests/` — logic tests.
-- `supabase/` — `schema.sql`, `policies.sql`, `upgrade-001.sql` (old databases), `upgrade-002.sql` (super admin + RBAC, all databases) + `bootstrap-super-admin.sql`, `seed.sql` (demo data), `tests/`. Docs: `docs/DATABASE.md`, `requirements/` (+ `11-development-phases.md`).
+- `supabase/` — `schema.sql`, `policies.sql`, `upgrade-001.sql` (old databases), `upgrade-002.sql` (super admin + RBAC, all databases), `upgrade-003.sql` (rights enforced in DB, profile, monthly view) + `bootstrap-super-admin.sql`, `seed.sql` (demo data), `tests/`. Docs: `docs/DATABASE.md`, `requirements/` (+ `11-development-phases.md`).
 - Full map: `.claude/skills/code-guidelines/core-skills/templates/project-rules.md`.
 
 ## Conventions
